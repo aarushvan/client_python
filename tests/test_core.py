@@ -1203,6 +1203,17 @@ class TestCollectorRegistry(unittest.TestCase):
         registry.unregister(i)
         registry.set_target_info({'foo': 'bar'})
 
+    def test_restricted_registry_follows_target_info_owner(self):
+        registry = CollectorRegistry(target_info={'job': 'old'})
+        restricted = registry.restricted_registry(['target_info'])
+        self.assertEqual(list(registry.collect()), list(restricted.collect()))
+
+        registry.set_target_info(None)
+        self.assertEqual([], list(restricted.collect()))
+        target = Info('target', 'Custom metadata', registry=registry)
+        target.info({'job': 'new'})
+        self.assertEqual(list(target.collect()), list(restricted.collect()))
+
     def test_target_info_restricted_registry(self):
         registry = CollectorRegistry(target_info={'foo': 'bar'})
         Summary('s', 'help', registry=registry).observe(7)
